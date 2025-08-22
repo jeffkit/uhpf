@@ -2,6 +2,20 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Developer Information
+
+**Project Owner**: jeffkit
+- **Name**: jeffkit
+- **Email**: bbmyth@gmail.com
+- **GitHub**: https://github.com/jeffkit
+- **Repository**: https://github.com/jeffkit/html-slide-player
+
+When creating or updating package.json files, use the above information for:
+- `author` field: "jeffkit <bbmyth@gmail.com>"
+- `repository.url`: "https://github.com/jeffkit/[repository-name].git"
+- `homepage`: "https://github.com/jeffkit/[repository-name]#readme"
+- `bugs.url`: "https://github.com/jeffkit/[repository-name]/issues"
+
 ## Project Overview
 
 This is a **universal HTML-based presentation player framework**.

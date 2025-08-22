@@ -1,161 +1,221 @@
-# 通用HTML演示播放器框架
+# HTML Slide Player
 
-一个基于HTML的通用演示播放器框架，支持配置驱动的幻灯片管理和流畅的演示体验。
+[![npm version](https://badge.fury.io/js/html-slide-player.svg)](https://badge.fury.io/js/html-slide-player)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-## 🎯 核心特性
+Universal HTML-based presentation player framework with CLI tools for creating, serving, and exporting HTML slide presentations.
 
-- ✅ **通用框架**：适用于任何HTML演示内容
-- ✅ **配置驱动**：通过JS配置文件管理幻灯片顺序
-- ✅ **响应式缩放**：自动适配任意屏幕尺寸
-- ✅ **键盘导航**：方向键和空格键控制翻页
-- ✅ **模式切换**：演示模式和交互模式切换
-- ✅ **智能预加载**：相邻幻灯片预加载提升体验
-- ✅ **URL锚点**：支持直接链接到特定幻灯片
-- ✅ **向后兼容**：支持现有简单配置格式
-- ✅ **无需服务器**：直接双击打开，避免CORS问题
+## Features
 
-## 📁 项目结构
+- 🎬 **Live Development Server** - Instant preview with auto-refresh
+- 🖱️ **Interactive Navigation** - Keyboard controls and mode switching
+- 📱 **Responsive Design** - Automatic scaling for any screen size
+- 🖼️ **Export Capabilities** - Export to PNG, PDF, and PowerPoint formats
+- ⚡ **Zero Configuration** - Get started with a single command
+- 🎨 **Self-contained Slides** - Each slide is an independent HTML file
 
-```
-presentation-framework/
-├── index.html              # 演示播放器主文件
-├── slides.js              # 演示配置文件
-├── slides/                # 幻灯片目录
-│   ├── welcome.html       # 欢迎页面
-│   ├── getting-started.html # 入门指南
-│   └── images/            # 图片资源目录
-├── slide-template.html    # 幻灯片模板
-├── tools/                 # 导出工具
-│   └── README.md         # 工具说明
-├── CLAUDE.md             # 开发指南
-└── README.md             # 项目说明
+## Quick Start
+
+### Installation
+
+```bash
+npm install -g html-slide-player
 ```
 
-## 🔧 配置说明
+### Create Your First Presentation
 
-### 基本配置
+```bash
+# Create a new directory for your presentation
+mkdir my-presentation && cd my-presentation
 
-编辑 `slides.js` 文件配置你的演示：
+# Initialize the project
+slide-player init
+
+# Start development server
+slide-player serve
+```
+
+Your browser will automatically open to `http://localhost:3000` with your presentation ready!
+
+## CLI Commands
+
+### Basic Commands
+
+- **`slide-player init`** - Initialize a new presentation project
+- **`slide-player serve`** - Start development server (default command)
+- **`slide-player serve -p 8080`** - Start server on custom port
+
+### Export Commands
+
+- **`slide-player export-images`** - Export slides as PNG images
+- **`slide-player export-pdf`** - Export slides as PDF document
+- **`slide-player export-pptx`** - Export slides as PowerPoint file
+
+### Setup
+
+- **`slide-player setup`** - Install dependencies for export functionality
+- **`slide-player --help`** - Show all available commands
+
+## Project Structure
+
+After running `slide-player init`, your project will have:
+
+```
+my-presentation/
+├── index.html          # Main presentation player
+├── slides.js           # Slide configuration
+└── slides/             # Your slide files
+    ├── welcome.html
+    ├── getting-started.html
+    └── images/         # Image assets
+```
+
+## Creating Slides
+
+### Slide Configuration
+
+Edit `slides.js` to configure your presentation:
 
 ```javascript
 window.presentationConfig = {
-  // 演示元数据
   meta: {
-    title: "Your Presentation Title", // 设置浏览器标签页标题
-    language: "en" // 设置HTML文档语言 (en, zh-CN, fr, etc.)
+    title: "My Awesome Presentation",
+    language: "en"
   },
-  
-  // 幻灯片序列
   slides: [
-    "slides/slide1.html",
-    "slides/slide2.html",
-    "slides/slide3.html"
+    "slides/welcome.html",
+    "slides/intro.html",
+    "slides/conclusion.html"
   ]
 };
 ```
 
-### 向后兼容配置
-
-也支持简单的数组格式：
+### Simple Configuration (Backward Compatible)
 
 ```javascript
 window.slidesConfig = [
-  "slides/slide1.html", 
+  "slides/slide1.html",
   "slides/slide2.html"
 ];
 ```
 
-## 🎮 使用方法
+### Creating Slide Files
 
-### 开始演示
-直接双击 `index.html` 文件即可开始演示，无需启动服务器。
+Each slide is a self-contained HTML file (1280x720 viewport):
 
-### 键盘控制
-- `←` `→` 方向键：上一页/下一页
-- `空格键`：下一页
-- `Esc`：退出全屏（如果支持）
-
-### 模式切换
-点击右上角按钮在演示模式和交互模式之间切换：
-- **演示模式**：键盘导航，适合演示
-- **交互模式**：可选择文本，适合查看内容
-
-## 📝 创建幻灯片
-
-### 1. 使用模板
-复制 `slide-template.html` 作为新幻灯片的起点。
-
-### 2. 幻灯片规范
-- 使用自包含的HTML文件，内嵌CSS样式
-- 标准尺寸：1280x720 像素
-- 内容必须适配720px视口高度
-- 图片放在 `slides/images/` 目录
-
-### 3. 添加到配置
-在 `slides.js` 的 `slides` 数组中添加新文件路径。
-
-## 🛠 管理幻灯片
-
-### 插入新幻灯片
-1. 在 `slides/` 目录创建新HTML文件
-2. 在 `slides.js` 配置中添加文件路径
-3. 刷新页面即可看到效果
-
-### 调整顺序
-直接在 `slides.js` 中重新排列数组元素。
-
-### 删除幻灯片
-从 `slides.js` 配置中移除对应条目。
-
-## 📤 导出功能
-
-项目提供多种导出格式：
-
-```bash
-# PDF导出（高质量）
-pnpm run export-pdf
-
-# PowerPoint导出（可编辑）  
-pnpm run export-pptx
-
-# PNG图片导出
-pnpm run export-images
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>My Slide</title>
+  <style>
+    body {
+      font-family: 'Noto Sans SC', sans-serif;
+      margin: 0;
+      padding: 40px;
+      width: 1280px;
+      height: 720px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .container {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Welcome to My Presentation</h1>
+    <p>This is a sample slide</p>
+  </div>
+</body>
+</html>
 ```
 
-详见 `tools/README.md`。
+## Navigation Controls
 
-## 🔄 快速开始新演示
+### Presentation Mode (Default)
+- **←/→ Arrow Keys** - Navigate between slides
+- **Space Bar** - Next slide
+- **Home/End** - First/Last slide
 
-1. 复制整个项目目录
-2. 替换 `slides/` 目录中的HTML文件
-3. 更新 `slides.js` 配置
-4. 添加图片到 `slides/images/`
-5. 双击 `index.html` 开始演示
+### Mode Switching
+- **Toggle Button** - Switch between presentation and interaction modes
+- **Interaction Mode** - Allows text selection and scrolling within slides
 
-## 🎨 自定义样式
+## Export Functionality
 
-每个幻灯片都是独立的HTML文件，可以：
-- 自定义CSS样式
-- 添加交互元素
-- 嵌入媒体内容
-- 使用JavaScript增强功能
+### Setup Export Dependencies
 
-## 📚 技术特性
+```bash
+slide-player setup
+```
 
-- **自动缩放**：幻灯片自动缩放适配任意屏幕
-- **预加载机制**：智能预加载相邻幻灯片
-- **内存管理**：自动清理不需要的幻灯片
-- **错误处理**：优雅处理加载失败的幻灯片
-- **性能优化**：最小化DOM操作和重绘
+This installs:
+- Playwright (for screenshot generation)
+- Python PIL (Pillow) for image processing
+- python-pptx for PowerPoint generation
 
-## 🔧 浏览器兼容性
+### Export Your Presentation
 
-支持所有现代浏览器：
-- Chrome 60+
-- Firefox 55+  
-- Safari 12+
-- Edge 79+
+```bash
+# Export as images (PNG files)
+slide-player export-images
 
-## 📄 许可证
+# Export as PDF document
+slide-player export-pdf
 
-MIT License - 可自由使用和修改。
+# Export as PowerPoint presentation
+slide-player export-pptx
+```
+
+Exported files are saved in the `exported-slides/` directory.
+
+## Advanced Usage
+
+### Custom Server Port
+
+```bash
+slide-player serve --port 8080
+```
+
+### Image Assets
+
+Place images in the `slides/images/` directory and reference them in your slides:
+
+```html
+<img src="images/my-diagram.png" alt="Diagram" />
+```
+
+### Reordering Slides
+
+Simply reorder the filenames in your `slides.js` configuration file.
+
+## Requirements
+
+### Runtime Requirements
+- Node.js 14+ 
+- Modern web browser
+
+### Export Requirements (Optional)
+- Python 3.6+
+- pip3 (for Python package installation)
+
+## License
+
+MIT License - see [LICENSE](LICENSE) file for details.
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## Support
+
+- 📖 [Documentation](https://github.com/jeffkit/html-slide-player#readme)
+- 🐛 [Report Issues](https://github.com/jeffkit/html-slide-player/issues)
+- 💬 [Discussions](https://github.com/jeffkit/html-slide-player/discussions)

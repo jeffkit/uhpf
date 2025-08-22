@@ -1,0 +1,54 @@
+# Development files
+*.log
+npm-debug.log*
+.npm
+.node_repl_history
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test files
+test/
+tests/
+spec/
+coverage/
+
+# Documentation
+docs/
+
+# Example slides (keep only templates)
+slides/
+!slides/.gitkeep
+
+# Build artifacts
+dist/
+build/
+
+# Export output
+exported-slides/
+
+# Development dependencies
+node_modules/
+
+# Git files
+.git/
+.gitignore
+
+# Lock files (keep package-lock.json if it exists)
+pnpm-lock.yaml
+yarn.lock
+
+# Environment files
+.env
+.env.*
+
+# Temporary files
+tmp/
+temp/

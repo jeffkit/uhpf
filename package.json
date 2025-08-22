@@ -1,12 +1,40 @@
 {
-  "name": "presentation-exporter",
+  "name": "html-slide-player",
   "version": "1.0.0",
-  "description": "Export HTML slides to PDF",
+  "description": "Universal HTML-based presentation player framework with CLI",
+  "main": "lib/index.js",
+  "bin": {
+    "slide-player": "bin/slide-player.js"
+  },
   "scripts": {
-    "export-images": "node tools/export-images-only.js",
-    "export-pdf": "pnpm run export-images && python3 tools/export-to-pdf.py",
-    "export-pptx": "pnpm run export-images && python3 tools/export-to-pptx.py",
-    "setup": "pnpm install && pnpx playwright install webkit && pip3 install Pillow python-pptx"
+    "setup": "npm install && npx playwright install webkit && pip3 install Pillow python-pptx",
+    "postinstall": "echo 'For export functionality, run: npm run setup'"
+  },
+  "keywords": [
+    "presentation",
+    "slides",
+    "html",
+    "cli",
+    "player"
+  ],
+  "author": "jeffkit <bbmyth@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jeffkit/html-slide-player.git"
+  },
+  "homepage": "https://github.com/jeffkit/html-slide-player#readme",
+  "bugs": {
+    "url": "https://github.com/jeffkit/html-slide-player/issues"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "templates/"
+  ],
+  "dependencies": {
+    "express": "^4.21.2",
+    "open": "^8.4.2"
   },
   "devDependencies": {
     "playwright": "^1.40.0"

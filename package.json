@@ -1,0 +1,14 @@
+{
+  "name": "presentation-exporter",
+  "version": "1.0.0",
+  "description": "Export HTML slides to PDF",
+  "scripts": {
+    "export-images": "node tools/export-images-only.js",
+    "export-pdf": "pnpm run export-images && python3 tools/export-to-pdf.py",
+    "export-pptx": "pnpm run export-images && python3 tools/export-to-pptx.py",
+    "setup": "pnpm install && pnpx playwright install webkit && pip3 install Pillow python-pptx"
+  },
+  "devDependencies": {
+    "playwright": "^1.40.0"
+  }
+}

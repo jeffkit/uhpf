@@ -1,0 +1,4 @@
+# Tool-specific temporary files
+*.tmp
+debug-*.png
+test-export/

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentation Player</title>
+    <!-- Dynamic font loading will be handled by JavaScript -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="slides.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial, sans-serif';
+            background: #000000;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        .slide-frame {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: white;
+            overflow: hidden;
+        }
+        
+        .slide-content {
+            width: 100vw;
+            height: 100vh;
+            border: none;
+            transform-origin: 0 0;
+            outline: none;
+            pointer-events: auto;
+            user-select: text;
+        }
+        
+        /* 移除透明点击层，允许文本选择 */
+        
+        /* 确保主容器可以接收焦点 */
+        .presentation-container {
+            outline: none;
+        }
+        
+        body:focus {
+            outline: none;
+        }
+        
+        /* 允许文本选择 */
+        * {
+            user-select: text;
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+        }
+        
+        /* 文本选择高亮样式 */
+        ::selection {
+            background-color: rgba(165, 180, 252, 0.3);
+            color: inherit;
+        }
+        
+        ::-moz-selection {
+            background-color: rgba(165, 180, 252, 0.3);
+            color: inherit;
+        }
+        
+        /* 模式切换按钮 */
+        .mode-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            user-select: none;
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+        }
+        
+        .mode-button.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        
+        .mode-button:hover {
+            transform: scale(1.05);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .mode-button.presentation-mode {
+            background: rgba(59, 130, 246, 0.8);
+        }
+        
+        .mode-button.interaction-mode {
+            background: rgba(16, 185, 129, 0.8);
+        }
+        
+        /* 在翻页模式下禁用文本选择 */
+        .presentation-mode * {
+            user-select: none !important;
+            -webkit-user-select: none !important;
+            -moz-user-select: none !important;
+            -ms-user-select: none !important;
+        }
+        
+        /* 在翻页模式下添加透明覆盖层 */
+        .click-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            z-index: 1000;
+            cursor: pointer;
+            display: none;
+        }
+        
+        .presentation-mode .click-overlay {
+            display: block;
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #666;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="slide-frame">
+            <iframe id="slideContent" class="slide-content" src="1.html"></iframe>
+            <div class="click-overlay" id="clickOverlay"></div>
+            <div id="loading" class="loading" style="display: none;">加载中...</div>
+        </div>
+        
+        <div class="mode-button" id="modeButton">
+            翻页模式
+        </div>
+    </div>
+
+    <script>
+        // 默认配置 - 提供合理的默认值
+        window.defaultPresentationConfig = {
+            meta: {
+                title: "Presentation Player",
+                language: "en",
+                author: "",
+                description: ""
+            },
+            slides: []
+        };
+        
+        class PresentationPlayer {
+            constructor() {
+                this.currentSlide = 1;
+                this.slideContent = document.getElementById('slideContent');
+                this.loading = document.getElementById('loading');
+                this.clickOverlay = document.getElementById('clickOverlay');
+                this.modeButton = document.getElementById('modeButton');
+                this.presentationContainer = document.querySelector('.presentation-container');
+                
+                // 默认为翻页模式
+                this.isPresentationMode = true;
+                this.updateModeUI();
+                
+                // 鼠标移动控制按钮显示
+                this.hideButtonTimeout = null;
+                
+                this.loadConfig();
+            }
+            
+            loadConfig() {
+                // 合并默认配置和用户配置
+                let userConfig = null;
+                
+                if (window.presentationConfig) {
+                    userConfig = window.presentationConfig;
+                } else if (window.slidesConfig && Array.isArray(window.slidesConfig)) {
+                    // 向后兼容旧配置格式
+                    userConfig = {
+                        slides: window.slidesConfig,
+                        meta: { title: window.presentationTitle || 'Presentation' }
+                    };
+                }
+                
+                // 合并配置（用户配置覆盖默认配置）
+                this.config = this.mergeConfig(window.defaultPresentationConfig, userConfig);
+                
+                if (this.config.slides.length === 0) {
+                    console.error('未找到幻灯片配置，请在slides.js中配置幻灯片列表');
+                    this.loading.innerHTML = '未找到幻灯片配置，请检查slides.js文件中的slides数组';
+                    return;
+                }
+                
+                this.initializeFromConfig();
+            }
+            
+            mergeConfig(defaultConfig, userConfig) {
+                if (!userConfig) return JSON.parse(JSON.stringify(defaultConfig));
+                
+                const merged = JSON.parse(JSON.stringify(defaultConfig));
+                
+                // 深度合并配置
+                if (userConfig.meta) Object.assign(merged.meta, userConfig.meta);
+                if (userConfig.slides) merged.slides = userConfig.slides;
+                
+                return merged;
+            }
+            
+            initializeFromConfig() {
+                // 设置页面元数据
+                this.applyMetaConfig();
+                
+                // 设置幻灯片数据
+                this.slides = this.config.slides;
+                this.totalSlides = this.slides.length;
+                
+                console.log('配置加载成功，总页数:', this.totalSlides);
+                this.init();
+            }
+            
+            applyMetaConfig() {
+                const meta = this.config.meta;
+                if (meta.title) {
+                    document.title = meta.title;
+                }
+                if (meta.language) {
+                    document.documentElement.lang = meta.language;
+                }
+            }
+            
+            
+            init() {
+                this.bindEvents();
+                this.preloadSlides();
+                this.setupIframeScaling();
+            }
+            
+            bindEvents() {
+                // 键盘事件处理函数 - 只处理导航键
+                const keyHandler = (e) => {
+                    // 只有在翻页模式下才处理导航键
+                    if (!this.isPresentationMode) {
+                        return;
+                    }
+                    
+                    // 防止重复触发
+                    if (this.isHandlingKey) return;
+                    this.isHandlingKey = true;
+                    
+                    switch(e.key) {
+                        case 'ArrowLeft':
+                            e.preventDefault();
+                            e.stopPropagation();
+                            this.previousSlide();
+                            break;
+                        case 'ArrowRight':
+                        case ' ':
+                            e.preventDefault();
+                            e.stopPropagation();
+                            this.nextSlide();
+                            break;
+                    }
+                    
+                    // 延迟重置标志，防止重复触发
+                    setTimeout(() => {
+                        this.isHandlingKey = false;
+                    }, 100);
+                };
+                
+                // 键盘事件监听
+                document.addEventListener('keydown', keyHandler);
+                
+                // 鼠标移动事件监听
+                document.addEventListener('mousemove', () => {
+                    this.showModeButton();
+                });
+                
+                // 鼠标离开窗口时隐藏按钮
+                document.addEventListener('mouseleave', () => {
+                    this.hideModeButton();
+                });
+                
+                // 透明层点击事件 - 只在翻页模式下有效
+                this.clickOverlay.addEventListener('click', () => {
+                    if (this.isPresentationMode) {
+                        document.body.focus();
+                    }
+                });
+                
+                // iframe加载事件
+                this.slideContent.addEventListener('load', () => {
+                    this.loading.style.display = 'none';
+                    this.scaleIframeContent();
+                });
+                
+                // 窗口大小变化事件
+                window.addEventListener('resize', () => {
+                    this.scaleIframeContent();
+                });
+                
+                // 监听URL hash变化（浏览器前进后退）
+                window.addEventListener('hashchange', () => {
+                    this.handleHashChange();
+                });
+                
+                // 点击空白区域时聚焦到body，确保键盘导航有效
+                document.addEventListener('click', (e) => {
+                    if (e.target === document.body || e.target.classList.contains('presentation-container')) {
+                        document.body.focus();
+                    }
+                });
+                
+                // 模式按钮点击切换
+                this.modeButton.addEventListener('click', () => {
+                    this.toggleMode();
+                });
+                
+                // 确保body可以获得焦点
+                document.body.setAttribute('tabindex', '-1');
+                document.body.focus();
+            }
+            
+            // 模式切换方法
+            toggleMode() {
+                this.isPresentationMode = !this.isPresentationMode;
+                this.updateModeUI();
+            }
+            
+            // 显示模式按钮
+            showModeButton() {
+                this.modeButton.classList.add('visible');
+                
+                // 只有在翻页模式下才设置自动隐藏定时器
+                if (this.isPresentationMode) {
+                    // 清除之前的隐藏定时器
+                    if (this.hideButtonTimeout) {
+                        clearTimeout(this.hideButtonTimeout);
+                    }
+                    
+                    // 设置新的隐藏定时器（2秒后自动隐藏）
+                    this.hideButtonTimeout = setTimeout(() => {
+                        this.hideModeButton();
+                    }, 2000);
+                }
+            }
+            
+            // 隐藏模式按钮
+            hideModeButton() {
+                // 只有在翻页模式下才允许隐藏按钮
+                if (this.isPresentationMode) {
+                    this.modeButton.classList.remove('visible');
+                }
+                if (this.hideButtonTimeout) {
+                    clearTimeout(this.hideButtonTimeout);
+                    this.hideButtonTimeout = null;
+                }
+            }
+            
+            // 更新模式UI
+            updateModeUI() {
+                if (this.isPresentationMode) {
+                    this.presentationContainer.classList.add('presentation-mode');
+                    this.presentationContainer.classList.remove('interaction-mode');
+                    this.modeButton.innerHTML = '翻页模式';
+                    this.modeButton.classList.add('presentation-mode');
+                    this.modeButton.classList.remove('interaction-mode');
+                    
+                    // 在翻页模式下，按钮应该根据鼠标活动显示/隐藏
+                    // 如果当前按钮可见，启动隐藏定时器
+                    if (this.modeButton.classList.contains('visible')) {
+                        this.showModeButton(); // 重新启动隐藏定时器
+                    }
+                } else {
+                    this.presentationContainer.classList.remove('presentation-mode');
+                    this.presentationContainer.classList.add('interaction-mode');
+                    this.modeButton.innerHTML = '交互模式';
+                    this.modeButton.classList.remove('presentation-mode');
+                    this.modeButton.classList.add('interaction-mode');
+                    
+                    // 在交互模式下，确保按钮保持可见
+                    this.modeButton.classList.add('visible');
+                    // 清除自动隐藏定时器
+                    if (this.hideButtonTimeout) {
+                        clearTimeout(this.hideButtonTimeout);
+                        this.hideButtonTimeout = null;
+                    }
+                }
+            }
+            
+            goToSlide(slideNum) {
+                if (slideNum < 1 || slideNum > this.totalSlides) return;
+                
+                this.loading.style.display = 'block';
+                this.currentSlide = slideNum;
+                const slideFile = this.slides[slideNum - 1];
+                this.slideContent.src = slideFile;
+                
+                // 更新URL锚点
+                window.location.hash = `slide-${slideNum}`;
+                
+                this.preloadSlides();
+            }
+            
+            nextSlide() {
+                if (this.currentSlide < this.totalSlides) {
+                    this.goToSlide(this.currentSlide + 1);
+                } else {
+                    // 最后一页，循环到第一页
+                    this.goToSlide(1);
+                }
+            }
+            
+            previousSlide() {
+                if (this.currentSlide > 1) {
+                    this.goToSlide(this.currentSlide - 1);
+                } else {
+                    // 第一页，循环到最后一页
+                    this.goToSlide(this.totalSlides);
+                }
+            }
+            
+            setupIframeScaling() {
+                // 设置iframe的初始缩放
+                this.scaleIframeContent();
+            }
+            
+            scaleIframeContent() {
+                try {
+                    // 获取窗口尺寸
+                    const windowWidth = window.innerWidth;
+                    const windowHeight = window.innerHeight;
+                    
+                    // 原始幻灯片尺寸 1280x720
+                    const slideWidth = 1280;
+                    const slideHeight = 720;
+                    
+                    // 计算缩放比例
+                    const scaleX = windowWidth / slideWidth;
+                    const scaleY = windowHeight / slideHeight;
+                    const scale = Math.min(scaleX, scaleY);
+                    
+                    // 如果缩放比例小于1，说明窗口比幻灯片小，需要等比缩放
+                    // 如果缩放比例大于等于1，则放大到填满屏幕
+                    const finalScale = Math.max(scale, Math.max(scaleX, scaleY));
+                    
+                    // 计算居中位置
+                    const scaledWidth = slideWidth * finalScale;
+                    const scaledHeight = slideHeight * finalScale;
+                    const offsetX = (windowWidth - scaledWidth) / 2;
+                    const offsetY = (windowHeight - scaledHeight) / 2;
+                    
+                    // 应用变换
+                    this.slideContent.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${finalScale})`;
+                    this.slideContent.style.width = `${slideWidth}px`;
+                    this.slideContent.style.height = `${slideHeight}px`;
+                } catch (error) {
+                    console.log('缩放设置失败:', error);
+                }
+            }
+
+            
+            preloadSlides() {
+                // 预加载前后几页，提升体验
+                const preloadSlides = [];
+                for (let i = Math.max(1, this.currentSlide - 1); 
+                     i <= Math.min(this.totalSlides, this.currentSlide + 2); 
+                     i++) {
+                    if (i !== this.currentSlide) {
+                        preloadSlides.push(i);
+                    }
+                }
+                
+                preloadSlides.forEach(slideNum => {
+                    const slideFile = this.slides[slideNum - 1];
+                    if (slideFile) {
+                        const link = document.createElement('link');
+                        link.rel = 'prefetch';
+                        link.href = slideFile;
+                        document.head.appendChild(link);
+                    }
+                });
+            }
+            
+            // 处理URL hash变化
+            handleHashChange() {
+                const hash = window.location.hash;
+                if (hash.startsWith('#slide-')) {
+                    const slideNum = parseInt(hash.replace('#slide-', ''));
+                    if (slideNum >= 1 && slideNum <= this.totalSlides && slideNum !== this.currentSlide) {
+                        // 直接更新内容，不再次设置hash避免循环
+                        this.loading.style.display = 'block';
+                        this.currentSlide = slideNum;
+                        const slideFile = this.slides[slideNum - 1];
+                        this.slideContent.src = slideFile;
+                        this.preloadSlides();
+                    }
+                }
+            }
+            
+            // 从URL hash初始化页面
+            initFromHash() {
+                const hash = window.location.hash;
+                if (hash.startsWith('#slide-')) {
+                    const slideNum = parseInt(hash.replace('#slide-', ''));
+                    if (slideNum >= 1 && slideNum <= this.totalSlides) {
+                        this.currentSlide = slideNum;
+                        const slideFile = this.slides[slideNum - 1];
+                        this.slideContent.src = slideFile;
+                        this.preloadSlides();
+                        return;
+                    }
+                }
+                // 默认加载第一页并设置锚点
+                this.goToSlide(1);
+            }
+        }
+        
+        // 初始化演示播放器
+        document.addEventListener('DOMContentLoaded', () => {
+            const player = new PresentationPlayer();
+            player.initFromHash();
+        });
+    </script>
+</body>
+</html>

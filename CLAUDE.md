@@ -94,19 +94,8 @@ The `slides.js` file supports a comprehensive configuration structure:
 window.presentationConfig = {
   // Presentation metadata
   meta: {
-    title: "Your Presentation Title",
-    language: "en", // or "zh-CN", "fr", etc.
-    author: "Your Name",
-    description: "Presentation description"
-  },
-  
-  
-  // Feature toggles
-  features: {
-    autoFullscreen: true, // Auto-enter fullscreen mode
-    keyboardNavigation: true, // Enable arrow key navigation
-    modeSwitch: true, // Show presentation/interaction mode toggle
-    preloading: true // Preload adjacent slides
+    title: "Your Presentation Title", // Sets browser tab title
+    language: "en" // Sets HTML document language (en, zh-CN, fr, etc.)
   },
   
   // Slide sequence
@@ -133,8 +122,7 @@ window.slidesConfig = [
 
 The framework includes sensible defaults, so minimal configuration is required:
 - **Title**: "Presentation Player"
-- **Language**: English ("en")  
-- **Features**: All enabled except auto-fullscreen
+- **Language**: English ("en")
 
 ### Quick Start for New Presentations
 
@@ -151,7 +139,7 @@ Your slides should be self-contained HTML files with embedded CSS, sized for 128
 
 ### Framework Features
 
-- ✅ **Fully configurable**: Meta data and features
+- ✅ **Fully configurable**: Meta data configuration
 - ✅ **Responsive scaling**: Automatic scaling to fit any screen size  
 - ✅ **Keyboard navigation**: Arrow keys and spacebar for slide control
 - ✅ **Mode switching**: Toggle between presentation and interaction modes

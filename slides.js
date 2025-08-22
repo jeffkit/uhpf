@@ -3,9 +3,7 @@ window.presentationConfig = {
   // 演示元数据
   meta: {
     title: "Presentation Player Starter",
-    language: "en",
-    author: "",
-    description: "A universal HTML-based presentation framework"
+    language: "en"
   },
   
   // 幻灯片配置

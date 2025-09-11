@@ -1,6 +1,6 @@
 {
   "name": "html-slide-player",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Universal HTML-based presentation player framework with CLI",
   "main": "lib/index.js",
   "bin": {

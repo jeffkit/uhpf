@@ -16,6 +16,7 @@ Commands:
   export-images     Export slides as PNG images
   export-pdf        Export slides as PDF (requires setup)
   export-pptx       Export slides as PowerPoint file (requires setup)
+  --skip-images     Skip image generation when exporting PDF/PPTX (use existing images)
   setup             Install dependencies for export functionality
   --port, -p        Port number for development server (default: 3000)
   --help, -h        Show this help message
@@ -26,7 +27,9 @@ Examples:
   slide-player serve -p 8080       # Start development server on port 8080
   slide-player export-images       # Export slides as PNG images
   slide-player export-pdf          # Export slides as PDF
+  slide-player export-pdf --skip-images  # Export PDF using existing images
   slide-player export-pptx         # Export slides as PowerPoint
+  slide-player export-pptx --skip-images # Export PPTX using existing images
   slide-player setup               # Install export dependencies
   slide-player                     # Same as 'serve' (default command)
 `);
@@ -143,7 +146,7 @@ function runExportImages() {
   });
 }
 
-function runExportPdf() {
+function runExportPdf(skipImages = false) {
   const currentDir = process.cwd();
   
   if (!fs.existsSync(path.join(currentDir, 'slides.js'))) {
@@ -157,39 +160,60 @@ function runExportPdf() {
   const exportPdfScript = path.join(toolsDir, 'export-to-pdf.py');
   
   console.log('📄 Exporting slides as PDF...');
-  console.log('Step 1/2: Generating images...');
   
-  const imagesChild = spawn('node', [exportImagesScript], {
-    cwd: currentDir,
-    stdio: 'inherit'
-  });
-  
-  imagesChild.on('close', (imagesCode) => {
-    if (imagesCode === 0) {
-      console.log('Step 2/2: Converting to PDF...');
-      
-      const pdfChild = spawn('python3', [exportPdfScript], {
-        cwd: currentDir,
-        stdio: 'inherit'
-      });
-      
-      pdfChild.on('close', (pdfCode) => {
-        if (pdfCode === 0) {
-          console.log('✅ PDF exported successfully!');
-        } else {
-          console.log('❌ PDF export failed. Make sure Python dependencies are installed.');
-          console.log('Run "slide-player setup" to install dependencies.');
-          process.exit(1);
-        }
-      });
-    } else {
-      console.log('❌ Image export failed');
-      process.exit(1);
-    }
-  });
+  if (skipImages) {
+    console.log('⏭️  Skipping image generation, using existing images...');
+    console.log('Converting to PDF...');
+    
+    const pdfChild = spawn('python3', [exportPdfScript, '--skip-check'], {
+      cwd: currentDir,
+      stdio: 'inherit'
+    });
+    
+    pdfChild.on('close', (pdfCode) => {
+      if (pdfCode === 0) {
+        console.log('✅ PDF exported successfully!');
+      } else {
+        console.log('❌ PDF export failed. Make sure Python dependencies are installed.');
+        console.log('Run "slide-player setup" to install dependencies.');
+        process.exit(1);
+      }
+    });
+  } else {
+    console.log('Step 1/2: Generating images...');
+    
+    const imagesChild = spawn('node', [exportImagesScript], {
+      cwd: currentDir,
+      stdio: 'inherit'
+    });
+    
+    imagesChild.on('close', (imagesCode) => {
+      if (imagesCode === 0) {
+        console.log('Step 2/2: Converting to PDF...');
+        
+        const pdfChild = spawn('python3', [exportPdfScript], {
+          cwd: currentDir,
+          stdio: 'inherit'
+        });
+        
+        pdfChild.on('close', (pdfCode) => {
+          if (pdfCode === 0) {
+            console.log('✅ PDF exported successfully!');
+          } else {
+            console.log('❌ PDF export failed. Make sure Python dependencies are installed.');
+            console.log('Run "slide-player setup" to install dependencies.');
+            process.exit(1);
+          }
+        });
+      } else {
+        console.log('❌ Image export failed');
+        process.exit(1);
+      }
+    });
+  }
 }
 
-function runExportPptx() {
+function runExportPptx(skipImages = false) {
   const currentDir = process.cwd();
   
   if (!fs.existsSync(path.join(currentDir, 'slides.js'))) {
@@ -203,36 +227,57 @@ function runExportPptx() {
   const exportPptxScript = path.join(toolsDir, 'export-to-pptx.py');
   
   console.log('📊 Exporting slides as PowerPoint...');
-  console.log('Step 1/2: Generating images...');
   
-  const imagesChild = spawn('node', [exportImagesScript], {
-    cwd: currentDir,
-    stdio: 'inherit'
-  });
-  
-  imagesChild.on('close', (imagesCode) => {
-    if (imagesCode === 0) {
-      console.log('Step 2/2: Converting to PowerPoint...');
-      
-      const pptxChild = spawn('python3', [exportPptxScript], {
-        cwd: currentDir,
-        stdio: 'inherit'
-      });
-      
-      pptxChild.on('close', (pptxCode) => {
-        if (pptxCode === 0) {
-          console.log('✅ PowerPoint exported successfully!');
-        } else {
-          console.log('❌ PowerPoint export failed. Make sure Python dependencies are installed.');
-          console.log('Run "slide-player setup" to install dependencies.');
-          process.exit(1);
-        }
-      });
-    } else {
-      console.log('❌ Image export failed');
-      process.exit(1);
-    }
-  });
+  if (skipImages) {
+    console.log('⏭️  Skipping image generation, using existing images...');
+    console.log('Converting to PowerPoint...');
+    
+    const pptxChild = spawn('python3', [exportPptxScript, '--skip-check'], {
+      cwd: currentDir,
+      stdio: 'inherit'
+    });
+    
+    pptxChild.on('close', (pptxCode) => {
+      if (pptxCode === 0) {
+        console.log('✅ PowerPoint exported successfully!');
+      } else {
+        console.log('❌ PowerPoint export failed. Make sure Python dependencies are installed.');
+        console.log('Run "slide-player setup" to install dependencies.');
+        process.exit(1);
+      }
+    });
+  } else {
+    console.log('Step 1/2: Generating images...');
+    
+    const imagesChild = spawn('node', [exportImagesScript], {
+      cwd: currentDir,
+      stdio: 'inherit'
+    });
+    
+    imagesChild.on('close', (imagesCode) => {
+      if (imagesCode === 0) {
+        console.log('Step 2/2: Converting to PowerPoint...');
+        
+        const pptxChild = spawn('python3', [exportPptxScript], {
+          cwd: currentDir,
+          stdio: 'inherit'
+        });
+        
+        pptxChild.on('close', (pptxCode) => {
+          if (pptxCode === 0) {
+            console.log('✅ PowerPoint exported successfully!');
+          } else {
+            console.log('❌ PowerPoint export failed. Make sure Python dependencies are installed.');
+            console.log('Run "slide-player setup" to install dependencies.');
+            process.exit(1);
+          }
+        });
+      } else {
+        console.log('❌ Image export failed');
+        process.exit(1);
+      }
+    });
+  }
 }
 
 function runSetup() {
@@ -301,9 +346,11 @@ if (command === 'init') {
 } else if (command === 'export-images') {
   runExportImages();
 } else if (command === 'export-pdf') {
-  runExportPdf();
+  const skipImages = args.includes('--skip-images');
+  runExportPdf(skipImages);
 } else if (command === 'export-pptx') {
-  runExportPptx();
+  const skipImages = args.includes('--skip-images');
+  runExportPptx(skipImages);
 } else if (command === 'setup') {
   runSetup();
 } else {

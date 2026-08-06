@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slide Template - Web Components</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="components.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #f8fafc;
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            background: white;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide">
+        <!-- 页头组件：可配置标题、副标题和样式类型 -->
+        <slide-header
+            title="Your Slide Title"
+            subtitle="Optional subtitle text"
+            type="default">
+        </slide-header>
+
+        <!-- 内容区域：支持不同布局模式 -->
+        <slide-content layout="top" padding="60px">
+            <!-- 在这里添加你的内容 -->
+            <h2>Section Title</h2>
+            <p>Your content goes here. You can use any HTML elements.</p>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        First step with <span class="highlight">highlighted text</span>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        Second step description
+                    </div>
+                </div>
+            </div>
+        </slide-content>
+
+        <!-- 页脚组件：可配置页码、文本和 logo -->
+        <slide-footer
+            text="Presentation Framework"
+            page="1"
+            total="10"
+            logo="">
+        </slide-footer>
+    </div>
+</body>
+</html>

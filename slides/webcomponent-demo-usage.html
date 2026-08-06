@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Components Demo - Usage Guide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="components.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #f8fafc;
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            background: white;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+        }
+
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 14px;
+            color: #2d3748;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide">
+        <!-- 紧凑页头 -->
+        <slide-header
+            title="How to Use"
+            subtitle="Quick Implementation Guide"
+            type="minimal">
+        </slide-header>
+
+        <!-- 内容区域 -->
+        <slide-content layout="top" padding="40px">
+            <h3>1. Include the Components</h3>
+            <div class="code-block">
+&lt;script src="components.js"&gt;&lt;/script&gt;
+            </div>
+
+            <h3>2. Use the Components</h3>
+            <div class="code-block">
+&lt;slide-header title="Your Title" type="default"&gt;&lt;/slide-header&gt;
+
+&lt;slide-content layout="top"&gt;
+    &lt;!-- Your content here --&gt;
+&lt;/slide-content&gt;
+
+&lt;slide-footer text="Footer Text" page="1" total="10"&gt;&lt;/slide-footer&gt;
+            </div>
+
+            <h3>3. Configuration Options</h3>
+            <p><span class="highlight">Header types:</span> default, hero, minimal</p>
+            <p><span class="highlight">Content layouts:</span> top, center, hero</p>
+            <p><span class="highlight">All attributes:</span> are optional and customizable</p>
+        </slide-content>
+
+        <!-- 页脚 -->
+        <slide-footer
+            text="Web Components Demo"
+            page="3"
+            total="4">
+        </slide-footer>
+    </div>
+</body>
+</html>

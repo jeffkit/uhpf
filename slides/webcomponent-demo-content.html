@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Components Demo - Content Slide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="components.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #f8fafc;
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            background: white;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide">
+        <!-- 标准页头 -->
+        <slide-header
+            title="Component Features"
+            type="default">
+        </slide-header>
+
+        <!-- 内容区域 -->
+        <slide-content layout="top" padding="60px">
+            <h2>Key Features</h2>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <strong>Configurable Headers:</strong> Support for different header styles including <span class="highlight">default</span>, <span class="highlight">hero</span>, and <span class="highlight">minimal</span>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <strong>Flexible Content Layouts:</strong> Multiple layout options for different presentation needs
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <strong>Smart Footers:</strong> Optional footers with page numbers, logos, and custom text
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <strong>Consistent Styling:</strong> Maintains the original color scheme and design language
+                    </div>
+                </div>
+            </div>
+        </slide-content>
+
+        <!-- 页脚 -->
+        <slide-footer
+            text="Web Components Demo"
+            page="2"
+            total="4">
+        </slide-footer>
+    </div>
+</body>
+</html>

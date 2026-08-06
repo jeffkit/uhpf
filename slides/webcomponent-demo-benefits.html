@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Components Demo - Benefits</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="components.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #f8fafc;
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            background: white;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .benefit-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 25px;
+            transition: transform 0.2s;
+        }
+
+        .benefit-card:hover {
+            transform: translateY(-2px);
+            border-color: #3b82f6;
+        }
+
+        .benefit-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+            color: #3b82f6;
+        }
+
+        .benefit-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1d4ed8;
+            margin-bottom: 10px;
+        }
+
+        .benefit-desc {
+            font-size: 16px;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide">
+        <!-- 标准页头 -->
+        <slide-header
+            title="Benefits & Advantages"
+            type="default">
+        </slide-header>
+
+        <!-- 内容区域 -->
+        <slide-content layout="top" padding="60px">
+            <h2>Why Use Web Components?</h2>
+
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon">🔧</div>
+                    <div class="benefit-title">Reusability</div>
+                    <div class="benefit-desc">
+                        Create once, use everywhere. No more copying CSS and HTML between slides.
+                    </div>
+                </div>
+
+                <div class="benefit-card">
+                    <div class="benefit-icon">⚙️</div>
+                    <div class="benefit-title">Configurability</div>
+                    <div class="benefit-desc">
+                        Easy customization through attributes. Change titles, styles, and layouts instantly.
+                    </div>
+                </div>
+
+                <div class="benefit-card">
+                    <div class="benefit-icon">🎨</div>
+                    <div class="benefit-title">Consistency</div>
+                    <div class="benefit-desc">
+                        Maintains design system integrity across all slides automatically.
+                    </div>
+                </div>
+
+                <div class="benefit-card">
+                    <div class="benefit-icon">🚀</div>
+                    <div class="benefit-title">Maintainability</div>
+                    <div class="benefit-desc">
+                        Update component once to change all slides using it. Easier maintenance.
+                    </div>
+                </div>
+            </div>
+        </slide-content>
+
+        <!-- 页脚 -->
+        <slide-footer
+            text="Web Components Demo"
+            page="4"
+            total="4">
+        </slide-footer>
+    </div>
+</body>
+</html>
